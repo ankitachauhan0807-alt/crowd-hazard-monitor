@@ -1,0 +1,12 @@
+
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+.DS_Store
+
+models/yolov8n.pt
+
+sample_videos/*
+!sample_videos/.gitkeep

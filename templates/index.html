@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Crowd Behavior & Early Hazard Prediction Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AI-Based Crowd Behavior Analysis &amp; Early Hazard Prediction</h1>
+      <p>UIET, CSJM University Kanpur | Real-Time Computer Vision &amp; ML Surveillance</p>
+    </div>
+    <div id="status-badge" class="badge normal">STATUS: NORMAL</div>
+  </header>
+
+  <section class="metrics-grid">
+    <div class="card">
+      <span>Total Crowd Count</span>
+      <strong id="crowd-count">0</strong>
+    </div>
+    <div class="card">
+      <span>High-Risk Grid Zones</span>
+      <strong id="risk-zones">0</strong>
+    </div>
+    <div class="card">
+      <span>Avg Crowd Speed</span>
+      <strong id="avg-speed">0.0 px/f</strong>
+    </div>
+    <div class="card">
+      <span>Flow Chaos Index</span>
+      <strong id="flow-chaos">0.00</strong>
+    </div>
+    <div class="card">
+      <span>Processing Speed</span>
+      <strong id="fps">0.0 FPS</strong>
+    </div>
+  </section>
+
+  <section class="streams-grid">
+    <div class="panel">
+      <h3>Live CCTV Tracking (YOLOv8 + DeepSORT)</h3>
+      <img src="{{ url_for('video_feed') }}" alt="Live Crowd Tracking Feed" />
+    </div>
+    <div class="panel">
+      <h3>Real-Time Crowd Density Heatmap</h3>
+      <img src="{{ url_for('heatmap_feed') }}" alt="Crowd Density Heatmap" />
+    </div>
+  </section>
+
+  <section class="panel alerts-panel">
+    <h3>Early Hazard Warnings &amp; Authority Alert Log</h3>
+    <ul id="alerts-list">
+      <li>No hazards detected. System monitoring active...</li>
+    </ul>
+  </section>
+
+  <script>
+    async function pollTelemetry() {
+      try {
+        const res = await fetch("/api/telemetry");
+        const data = await res.json();
+
+        document.getElementById("crowd-count").textContent = data.crowd_count;
+        document.getElementById("risk-zones").textContent = data.high_risk_zones;
+        document.getElementById("avg-speed").textContent = data.avg_speed + " px/f";
+        document.getElementById("flow-chaos").textContent = data.flow_chaos;
+        document.getElementById("fps").textContent = data.fps + " FPS";
+
+        const badge = document.getElementById("status-badge");
+        if (data.status === "HAZARD DETECTED") {
+          badge.className = "badge danger";
+          badge.textContent = "ALERT: " + data.hazard_type;
+        } else {
+          badge.className = "badge normal";
+          badge.textContent = "STATUS: NORMAL";
+        }
+
+        const list = document.getElementById("alerts-list");
+        if (data.alerts && data.alerts.length > 0) {
+          list.innerHTML = data.alerts
+            .map(a => `<li class="alert-item"><strong>[${a.time}]</strong> ${a.message}</li>`)
+            .join("");
+        }
+      } catch (err) {
+        console.error("Telemetry fetch failed:", err);
+      }
+    }
+    setInterval(pollTelemetry, 1000);
+  </script>
+</body>
+</html>
