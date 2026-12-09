@@ -2,19 +2,8 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-if os.getenv("RENDER"):
-    VIDEO_SOURCE = None
-else:
-    source = os.getenv("VIDEO_SOURCE", "0")
-    if source.lower() == "none":
-        VIDEO_SOURCE = None
-    elif source.isdigit():
-        VIDEO_SOURCE = int(source)
-    else:
-        VIDEO_SOURCE = source
-
 # Video Source: 0 for webcam/CCTV stream, or path to a recorded video file
-  # Replace with "sample_videos/crowd.mp4" to test with a video file
+VIDEO_SOURCE = 0  # Replace with "sample_videos/crowd.mp4" to test with a video file
 FRAME_WIDTH = 960
 FRAME_HEIGHT = 540
 
